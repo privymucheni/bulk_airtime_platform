@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Building2, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { getUsersWithBalances } from '@/actions/users';
 
 export default function CompaniesTable() {
     const [companies, setCompanies] = useState<any[]>([]);
@@ -14,16 +15,13 @@ export default function CompaniesTable() {
 
     const fetchCompanies = async () => {
         try {
-            const response = await fetch('/api/users');
-            if (response.ok) {
-                const data = await response.json();
-                // Filter for companies and take the most recent 5
-                const filtered = data
-                    .filter((u: any) => u.role === 'company')
-                    .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                    .slice(0, 5);
-                setCompanies(filtered);
-            }
+            const data = await getUsersWithBalances();
+            // Filter for companies and take the most recent 5
+            const filtered = data
+                .filter((u: any) => u.role === 'company')
+                .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                .slice(0, 5);
+            setCompanies(filtered);
         } catch (error) {
             console.error('Failed to fetch companies:', error);
         } finally {
@@ -77,8 +75,8 @@ export default function CompaniesTable() {
                                     </td>
                                     <td className="py-4 px-6">
                                         <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${company.status === 'active' || company.status === 'approved'
-                                                ? 'bg-emerald-100 text-emerald-700'
-                                                : 'bg-amber-100 text-amber-700'
+                                            ? 'bg-emerald-100 text-emerald-700'
+                                            : 'bg-amber-100 text-amber-700'
                                             }`}>
                                             {company.status}
                                         </span>

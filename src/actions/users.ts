@@ -77,3 +77,17 @@ export async function verifyUser(email: string, password: string, role: Role): P
     if (!user || user.password !== password) return null;
     return user;
 }
+export async function getUsersWithBalances() {
+    const users = await getAllUsers();
+    const balances = await getAllBalances();
+
+    return users.map((user) => {
+        const balance = balances.find(b => b.userId === user.id);
+        return {
+            ...user,
+            balance: balance ? Number(balance.available) : 0,
+            company: user.companyName || 'N/A',
+            initial: user.name.charAt(0).toUpperCase()
+        };
+    });
+}

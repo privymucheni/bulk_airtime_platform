@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { verifyUser, addUser, createPendingUser, findUser, updatePassword } from '@/actions/users';
+import { Role } from '@prisma/client';
 
 interface User {
     id: number;
@@ -37,64 +39,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const signup = async (email: string, password: string, name: string, role: 'admin' | 'company', companyName?: string): Promise<{ success: boolean; message: string }> => {
         try {
-            const response = await fetch('/api/auth/signup', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    email,
-                    password,
-                    name,
-                    role,
-                    companyName,
-                    pending: role === 'company' // Company accounts need approval
-                }),
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-                return {
-                    success: true,
-                    message: role === 'company'
-                        ? 'Account request sent for approval! We will notify you once approved.'
-                        : 'Account created successfully! Please sign in.'
-                };
+            const castRole = role as Role;
+            if (role === 'company' && companyName) {
+                await createPendingUser(email, password, name, companyName);
             } else {
-                return { success: false, message: data.error || 'Signup failed' };
+                await addUser(email, password, name, castRole);
             }
-        } catch (error) {
-            return { success: false, message: 'Network error. Please try again.' };
+
+            return {
+                success: true,
+                message: role === 'company'
+                    ? 'Account request sent for approval! We will notify you once approved.'
+                    : 'Account created successfully! Please sign in.'
+            };
+        } catch (error: any) {
+            return { success: false, message: error.message || 'Signup failed' };
         }
     };
 
     const login = async (email: string, password: string, role: 'admin' | 'company'): Promise<boolean> => {
         try {
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email, password, role }),
-            });
+            const castRole = role as Role;
+            const user = await verifyUser(email, password, castRole);
 
-            const data = await response.json();
-
-            if (response.ok) {
+            if (user) {
                 const userData: User = {
-                    id: data.id,
-                    email: data.email,
-                    name: data.name,
-                    role: data.role,
-                    companyName: data.companyName,
-                    status: data.status
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    role: user.role as 'admin' | 'company',
+                    companyName: user.companyName || undefined,
+                    status: user.status
                 };
 
                 setUser(userData);
                 localStorage.setItem('airflow_user', JSON.stringify(userData));
 
-                // Redirect based on role
                 if (role === 'admin') {
                     router.push('/admin/dashboard');
                 } else {
@@ -106,34 +86,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             return false;
         } catch (error) {
-            // Fallback to mock authentication if API fails
-            const mockUsers = {
-                admin: { email: 'admin@airflow.co.zw', password: 'admin123', name: 'Admin User' },
-                company: { email: 'user@airflow.com', password: 'user123', name: 'Company User' }
-            };
-
-            const mockUser = mockUsers[role];
-
-            if (email === mockUser.email && password === mockUser.password) {
-                const userData: User = {
-                    id: role === 'admin' ? 999 : 888, // Mock IDs
-                    email: mockUser.email,
-                    name: mockUser.name,
-                    role
-                };
-
-                setUser(userData);
-                localStorage.setItem('airflow_user', JSON.stringify(userData));
-
-                if (role === 'admin') {
-                    router.push('/admin/dashboard');
-                } else {
-                    router.push('/company/dashboard');
-                }
-
-                return true;
-            }
-
             return false;
         }
     };
@@ -146,21 +98,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const resetPassword = async (email: string, role: string, newPassword?: string): Promise<{ success: boolean; message: string }> => {
         try {
-            const response = await fetch('/api/auth/reset-password', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email, role, newPassword }),
-            });
+            const castRole = role as Role;
+            const user = await findUser(email, castRole);
+            if (!user) {
+                return { success: false, message: 'No account found with this email' };
+            }
 
-            const data = await response.json();
-            return {
-                success: response.ok,
-                message: data.message || data.error || (response.ok ? 'Operation successful.' : 'Operation failed.')
-            };
+            if (newPassword) {
+                const success = await updatePassword(email, castRole, newPassword);
+                return {
+                    success,
+                    message: success ? 'Password updated successfully! Redirecting...' : 'Failed to update password'
+                };
+            } else {
+                return { success: true, message: 'Email verified. Enter new password.' };
+            }
         } catch (error) {
-            return { success: false, message: 'Network error. Please try again.' };
+            return { success: false, message: 'Operation failed.' };
         }
     };
 
