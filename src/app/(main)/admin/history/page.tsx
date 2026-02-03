@@ -5,6 +5,8 @@ import { Building2, TrendingUp, FileText, Download, Calendar } from 'lucide-reac
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useState, useEffect } from 'react';
 import * as XLSX from 'xlsx';
+import { getAllTransactions } from '@/actions/transactions';
+import { getAllUsers } from '@/actions/users';
 
 export default function CompanyHistory() {
     const [selectedPeriod, setSelectedPeriod] = useState('January 2026');
@@ -20,58 +22,59 @@ export default function CompanyHistory() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [txRes, usersRes] = await Promise.all([
-                    fetch('/api/transactions'),
-                    fetch('/api/users')
+                const [transactions, allUsers] = await Promise.all([
+                    getAllTransactions(),
+                    getAllUsers()
                 ]);
 
-                if (txRes.ok && usersRes.ok) {
-                    const transactions = await txRes.json();
-                    const allUsers = await usersRes.json();
-                    const companies = allUsers.filter((u: any) => u.role === 'company');
+                const companies = allUsers.filter((u: any) => u.role === 'company');
 
-                    // Filter for selected period (logic simplified for demo)
-                    const filteredTx = transactions; // In real app, filter by selectedPeriod
+                // Filter for selected period (logic simplified for demo)
+                const filteredTx = transactions; // In real app, filter by selectedPeriod
 
-                    // Aggregate by company
-                    const aggregation: { [key: string]: { total: number, count: number } } = {};
-                    let totalCredits = 0;
+                // Aggregate by company
+                const aggregation: { [key: string]: { total: number, count: number } } = {};
+                let totalCredits = 0;
 
-                    filteredTx.forEach((tx: any) => {
-                        const company = tx.company || 'Unknown';
-                        const amount = Math.abs(typeof tx.amount === 'string' ? parseFloat(tx.amount.replace('$', '').replace(',', '')) : tx.amount);
+                filteredTx.forEach((tx: any) => {
+                    // Try to find the company name from users if tx doesn't have it directly
+                    let company = tx.company;
+                    if (!company) {
+                        const user = allUsers.find(u => u.id === tx.userId);
+                        company = user?.companyName || 'Unknown';
+                    }
+                    const amount = Math.abs(typeof tx.amount === 'string' ? parseFloat(tx.amount.replace('$', '').replace(',', '')) : Number(tx.amount));
 
-                        if (!aggregation[company]) aggregation[company] = { total: 0, count: 0 };
-                        aggregation[company].total += amount;
-                        aggregation[company].count += 1;
-                        totalCredits += amount;
-                    });
+                    if (!aggregation[company]) aggregation[company] = { total: 0, count: 0 };
+                    aggregation[company].total += amount;
+                    aggregation[company].count += 1;
+                    totalCredits += amount;
+                });
 
-                    // Update summary stats
-                    setStats([
-                        { title: 'Companies', value: companies.length.toString(), icon: <Building2 className="w-8 h-8" />, color: 'text-indigo-600', bgColor: 'bg-gradient-to-br from-indigo-100 to-purple-100' },
-                        { title: 'Total Credits', value: `$${totalCredits.toLocaleString()}`, icon: <TrendingUp className="w-8 h-8" />, color: 'text-emerald-600', bgColor: 'bg-gradient-to-br from-emerald-100 to-green-100' },
-                        { title: 'Transactions', value: filteredTx.length.toString(), icon: <FileText className="w-8 h-8" />, color: 'text-purple-600', bgColor: 'bg-gradient-to-br from-purple-100 to-pink-100' }
-                    ]);
+                // Update summary stats
+                setStats([
+                    { title: 'Companies', value: companies.length.toString(), icon: <Building2 className="w-8 h-8" />, color: 'text-indigo-600', bgColor: 'bg-gradient-to-br from-indigo-100 to-purple-100' },
+                    { title: 'Total Credits', value: `$${totalCredits.toLocaleString()}`, icon: <TrendingUp className="w-8 h-8" />, color: 'text-emerald-600', bgColor: 'bg-gradient-to-br from-emerald-100 to-green-100' },
+                    { title: 'Transactions', value: filteredTx.length.toString(), icon: <FileText className="w-8 h-8" />, color: 'text-purple-600', bgColor: 'bg-gradient-to-br from-purple-100 to-pink-100' }
+                ]);
 
-                    // Update chart data (Top 7)
-                    const chartArr = Object.entries(aggregation)
-                        .map(([company, data]) => ({ company, credits: data.total }))
-                        .sort((a, b) => b.credits - a.credits)
-                        .slice(0, 7);
-                    setChartData(chartArr);
+                // Update chart data (Top 7)
+                const chartArr = Object.entries(aggregation)
+                    .map(([company, data]) => ({ company, credits: data.total }))
+                    .sort((a, b) => b.credits - a.credits)
+                    .slice(0, 7);
+                setChartData(chartArr);
 
-                    // Update breakdown
-                    const breakdownArr = Object.entries(aggregation)
-                        .map(([company, data]) => ({
-                            company,
-                            totalCredited: data.total,
-                            transactions: data.count,
-                            period: selectedPeriod
-                        }))
-                        .sort((a, b) => b.totalCredited - a.totalCredited);
-                    setCompanyDetails(breakdownArr);
-                }
+                // Update breakdown
+                const breakdownArr = Object.entries(aggregation)
+                    .map(([company, data]) => ({
+                        company,
+                        totalCredited: data.total,
+                        transactions: data.count,
+                        period: selectedPeriod
+                    }))
+                    .sort((a, b) => b.totalCredited - a.totalCredited);
+                setCompanyDetails(breakdownArr);
             } catch (error) {
                 console.error('Failed to fetch history data:', error);
             } finally {
