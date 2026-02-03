@@ -1,0 +1,231 @@
+{
+  "totalUsers": 25,
+  "exportDate": "2026-02-02T21:04:55.116Z",
+  "users": [
+    {
+      "id": 1,
+      "email": "privilege.mucheni@nust.co.zw",
+      "name": "Privilege Mucheni",
+      "role": "company",
+      "companyName": "NUST",
+      "status": "active",
+      "createdAt": "2026-01-21T17:08:59.000Z"
+    },
+    {
+      "id": 2,
+      "email": "privilege@airflow.com",
+      "name": "Privilege Privilege",
+      "role": "admin",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-01-21T17:15:22.000Z"
+    },
+    {
+      "id": 3,
+      "email": "admin@airflow.com",
+      "name": "Privilege Privilege ",
+      "role": "admin",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-01-23T02:02:17.000Z"
+    },
+    {
+      "id": 4,
+      "email": "privilege.@airflow.co.zw",
+      "name": "Privilege Mucheni",
+      "role": "admin",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-01-24T22:29:21.000Z"
+    },
+    {
+      "id": 5,
+      "email": "admin@airflow.co.zw",
+      "name": "Privilege Mucheni",
+      "role": "admin",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-01-26T00:50:34.000Z"
+    },
+    {
+      "id": 6,
+      "email": "chipo.mabani@shashatobacco.co.zw",
+      "name": "Chipo Mabani",
+      "role": "company",
+      "companyName": "Shasha Tobacco",
+      "status": "active",
+      "createdAt": "2026-01-26T00:52:44.000Z"
+    },
+    {
+      "id": 7,
+      "email": "keith.gandari@shearwater.co.zw",
+      "name": "Keith Gandari",
+      "role": "company",
+      "companyName": "Shear Water",
+      "status": "active",
+      "createdAt": "2026-01-26T00:53:42.000Z"
+    },
+    {
+      "id": 8,
+      "email": "michael.chapisa@netone.co.zw",
+      "name": "Michael Chapisa ",
+      "role": "company",
+      "companyName": "Netone ",
+      "status": "active",
+      "createdAt": "2026-01-26T00:54:24.000Z"
+    },
+    {
+      "id": 9,
+      "email": "innocent.marasha@higherlife.co.zw",
+      "name": "Innocent  Marasha",
+      "role": "company",
+      "companyName": "Higherlife Foundation",
+      "status": "active",
+      "createdAt": "2026-01-26T00:57:51.000Z"
+    },
+    {
+      "id": 10,
+      "email": "loveness.tizora@ema.co.zw",
+      "name": "Loveness. Tizora",
+      "role": "company",
+      "companyName": "Environmental Agency (EMA)",
+      "status": "active",
+      "createdAt": "2026-01-26T00:59:15.000Z"
+    },
+    {
+      "id": 11,
+      "email": "charity.dzotso@cybertech.co.zw",
+      "name": "Charity Dzotso",
+      "role": "company",
+      "companyName": "Cybertech Bank",
+      "status": "active",
+      "createdAt": "2026-01-26T01:00:17.000Z"
+    },
+    {
+      "id": 12,
+      "email": "shepard.chidamba@simbisa.co.zw",
+      "name": "Sherpard Chidamba",
+      "role": "company",
+      "companyName": "Simbisa Brands ",
+      "status": "active",
+      "createdAt": "2026-01-26T01:01:49.000Z"
+    },
+    {
+      "id": 13,
+      "email": "tanyaradzwa.mushonga@mviyotechnologies.co.zw",
+      "name": "Tanaradzwa Mushonga ",
+      "role": "company",
+      "companyName": "Mviyo Technologies",
+      "status": "active",
+      "createdAt": "2026-01-26T01:02:34.000Z"
+    },
+    {
+      "id": 14,
+      "email": "tanyaradzwa.dhliwayo@ecocash.co.zw",
+      "name": "Tanyaradzwa Dhliwayo",
+      "role": "company",
+      "companyName": "EcoCash Hodings ",
+      "status": "active",
+      "createdAt": "2026-01-26T01:03:24.000Z"
+    },
+    {
+      "id": 15,
+      "email": "tafadzwa.zviuya@gwerucitycouncil.co.zw",
+      "name": "Tafadzwa Zviuya",
+      "role": "company",
+      "companyName": " Gweru City Council",
+      "status": "active",
+      "createdAt": "2026-01-26T01:04:42.000Z"
+    },
+    {
+      "id": 16,
+      "email": "grace.munhokwane@econet.co.zw",
+      "name": "Grace Munhokwane",
+      "role": "company",
+      "companyName": "Econet Wireless",
+      "status": "active",
+      "createdAt": "2026-01-26T01:13:13.000Z"
+    },
+    {
+      "id": 17,
+      "email": "tafadzwa.banda@ministryofict.co.zw",
+      "name": "Tafadzwa Banda",
+      "role": "company",
+      "companyName": "Ministry of ICT",
+      "status": "active",
+      "createdAt": "2026-01-26T01:52:53.000Z"
+    },
+    {
+      "id": 18,
+      "email": "tatenda.bandambira@mimosa.co.zw",
+      "name": "Tatenda Bandambira",
+      "role": "company",
+      "companyName": "Mimosa",
+      "status": "active",
+      "createdAt": "2026-01-26T01:54:45.000Z"
+    },
+    {
+      "id": 19,
+      "email": "confirm.marasha@potraz.co.zw",
+      "name": "Confirm.Marasha",
+      "role": "company",
+      "companyName": "POTRAZ",
+      "status": "active",
+      "createdAt": "2026-01-26T01:55:42.000Z"
+    },
+    {
+      "id": 21,
+      "email": "elias.gutayi@shamvamine.co.zw",
+      "name": "Elias Gutayi",
+      "role": "company",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-01-26T02:09:26.000Z"
+    },
+    {
+      "id": 22,
+      "email": "mutsawashe.rufutse@nmb.co.zw",
+      "name": "Mutsawashe Rufutse",
+      "role": "company",
+      "companyName": "NMB",
+      "status": "active",
+      "createdAt": "2026-01-26T02:15:51.000Z"
+    },
+    {
+      "id": 23,
+      "email": "pardonchitambira@zimra.cp.zw",
+      "name": "Pardon Chitambira",
+      "role": "company",
+      "companyName": "ZIMRA",
+      "status": "active",
+      "createdAt": "2026-01-26T02:16:25.000Z"
+    },
+    {
+      "id": 24,
+      "email": "gorgechiremba@crestahotels.co.zw",
+      "name": "Gorge  Chiremba",
+      "role": "company",
+      "companyName": "Cresta Hotels",
+      "status": "active",
+      "createdAt": "2026-01-26T02:18:33.000Z"
+    },
+    {
+      "id": 25,
+      "email": "girlchrist@rainbowtowel.co.zw",
+      "name": "Girl Christ",
+      "role": "company",
+      "companyName": "Rainbow Towel Hotel",
+      "status": "active",
+      "createdAt": "2026-01-26T02:19:42.000Z"
+    },
+    {
+      "id": 26,
+      "email": "admin@bulkairtime.com",
+      "name": "System Administrator",
+      "role": "admin",
+      "companyName": null,
+      "status": "active",
+      "createdAt": "2026-02-02T20:53:41.000Z"
+    }
+  ]
+}

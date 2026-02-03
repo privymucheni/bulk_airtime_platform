@@ -1,0 +1,39 @@
+[
+  {
+    "id": 1,
+    "email": "privilege.mucheni@nust.co.zw",
+    "password": "#Pass@123",
+    "name": "Privilege Mucheni",
+    "role": "company",
+    "companyName": "NUST",
+    "status": "active",
+    "createdAt": "2026-01-21T17:08:58.933Z"
+  },
+  {
+    "id": 2,
+    "email": "privilege@airflow.com",
+    "password": "#Pass@456",
+    "name": "Privilege Privilege",
+    "role": "admin",
+    "status": "active",
+    "createdAt": "2026-01-21T17:15:22.264Z"
+  },
+  {
+    "id": 3,
+    "email": "admin@airflow.com",
+    "password": "#Pass@456",
+    "name": "Privilege Privilege ",
+    "role": "admin",
+    "status": "active",
+    "createdAt": "2026-01-23T02:02:16.980Z"
+  },
+  {
+    "id": 4,
+    "email": "privilege.@airflow.co.zw",
+    "password": "#Pass@456",
+    "name": "Privilege Mucheni",
+    "role": "admin",
+    "status": "active",
+    "createdAt": "2026-01-24T22:29:20.749Z"
+  }
+]

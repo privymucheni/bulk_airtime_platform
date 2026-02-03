@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  company
+}
+
+enum UserStatus {
+  active
+  pending
+  rejected
+}
+
+enum TransactionType {
+  Single
+  Bulk
+}
+
+enum TransactionStatus {
+  Completed
+  Pending
+}
+
+enum TopUpStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id            Int            @id @default(autoincrement())
+  email         String         @unique
+  emailVerified DateTime?
+  image         String?
+  password      String
+  name          String
+  role          Role
+  companyName   String?
+  status        UserStatus     @default(active)
+  createdAt     DateTime       @default(now())
+  balance       Balance?
+  transactions  Transaction[]
+  topups        TopupRequest[]
+  accounts      Account[]
+  sessions      Session[]
+
+  @@map("users")
+}
+
+model Account {
+  id                 String  @id @default(cuid())
+  userId             Int
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+
+model Balance {
+  userId      Int      @id
+  available   Decimal  @default(0.00) @db.Decimal(10, 2)
+  lastUpdated DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("balances")
+}
+
+model Transaction {
+  id        String            @id @default(uuid())
+  userId    Int
+  date      DateTime          @default(now())
+  type      TransactionType
+  source    String
+  amount    Decimal           @db.Decimal(10, 2)
+  status    TransactionStatus
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model TopupRequest {
+  id          String      @id @default(uuid())
+  userId      Int
+  companyName String
+  amount      Decimal     @db.Decimal(10, 2)
+  requestedBy String
+  requestedAt DateTime    @default(now())
+  status      TopUpStatus @default(pending)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("topup_requests")
+}
