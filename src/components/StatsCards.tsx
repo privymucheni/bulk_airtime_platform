@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { getAllUsers, getPendingUsers } from '@/actions/users';
+import { getAllTransactions } from '@/actions/transactions';
 
 export default function StatsCards() {
     const [stats, setStats] = useState({
@@ -17,30 +19,27 @@ export default function StatsCards() {
 
     const fetchStats = async () => {
         try {
-            const [usersRes, approvalsRes, txRes] = await Promise.all([
-                fetch('/api/users'),
-                fetch('/api/approvals?type=account'),
-                fetch('/api/transactions')
+            const [allUsers, pendingApprovals, transactions] = await Promise.all([
+                getAllUsers(),
+                getPendingUsers(),
+                getAllTransactions()
             ]);
 
-            const allUsers = usersRes.ok ? await usersRes.json() : [];
             const users = allUsers.filter((u: any) => u.role === 'company');
-            const pendingApprovals = approvalsRes.ok ? await approvalsRes.json() : [];
-            const transactions = txRes.ok ? await txRes.json() : [];
 
             const today = new Date().toDateString();
             const todayTransactions = transactions.filter((txn: any) => {
                 const txnDate = new Date(txn.date).toDateString();
                 const amount = typeof txn.amount === 'string'
                     ? parseFloat(txn.amount.replace('$', '').replace(',', ''))
-                    : txn.amount;
+                    : Number(txn.amount);
                 return txnDate === today && amount < 0;
             });
 
             const totalDistributedToday = todayTransactions.reduce((sum: number, txn: any) => {
                 const amount = typeof txn.amount === 'string'
                     ? parseFloat(txn.amount.replace('$', '').replace(',', ''))
-                    : txn.amount;
+                    : Number(txn.amount);
                 return sum + Math.abs(amount);
             }, 0);
 
@@ -49,7 +48,7 @@ export default function StatsCards() {
                 if (txn.status !== 'Completed') return sum;
                 const amount = typeof txn.amount === 'string'
                     ? parseFloat(txn.amount.replace('$', '').replace(',', ''))
-                    : txn.amount;
+                    : Number(txn.amount);
                 // Only count distributions (negative amounts)
                 if (amount < 0) {
                     return sum + (Math.abs(amount) * 0.05);

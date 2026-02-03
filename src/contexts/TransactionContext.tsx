@@ -2,15 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { useAuth } from './AuthContext';
-
-export interface Transaction {
-    id: string;
-    date: string;
-    type: 'Single' | 'Bulk';
-    source: string;
-    amount: string | number;
-    status: 'Completed' | 'Pending';
-}
+import { getCompanyTransactions, getCompanyBalance, addTransaction as addTransactionAction } from '@/actions/transactions';
+import { Transaction, TransactionType, TransactionStatus } from '@prisma/client';
 
 interface TransactionContextType {
     transactions: Transaction[];
@@ -19,7 +12,7 @@ interface TransactionContextType {
     successfulCount: number;
     pendingCount: number;
     balance: number;
-    addTransaction: (type: 'Single' | 'Bulk', source: string, amount: number, status: 'Completed' | 'Pending') => Promise<void>;
+    addTransaction: (type: TransactionType, source: string, amount: number, status: TransactionStatus) => Promise<void>;
     refreshData: () => Promise<void>;
 }
 
@@ -38,20 +31,13 @@ export const TransactionProvider: React.FC<{ children: React.ReactNode }> = ({ c
         if (!user?.id) return;
 
         try {
-            const [txRes, balRes] = await Promise.all([
-                fetch(`/api/transactions?userId=${user.id}`),
-                fetch(`/api/balance?userId=${user.id}`)
+            const [txs, bal] = await Promise.all([
+                getCompanyTransactions(user.id),
+                getCompanyBalance(user.id)
             ]);
 
-            if (txRes.ok) {
-                const txData = await txRes.json();
-                setTransactions(txData);
-            }
-
-            if (balRes.ok) {
-                const balData = await balRes.json();
-                setBalance(balData.available);
-            }
+            setTransactions(txs);
+            setBalance(Number(bal.available));
         } catch (error) {
             console.error('Failed to fetch transaction data:', error);
         } finally {
@@ -94,25 +80,18 @@ export const TransactionProvider: React.FC<{ children: React.ReactNode }> = ({ c
         };
     }, [transactions]);
 
-    const addTransaction = async (type: 'Single' | 'Bulk', source: string, amount: number, status: 'Completed' | 'Pending') => {
+    const addTransaction = async (type: TransactionType, source: string, amount: number, status: TransactionStatus) => {
         if (!user?.id) return;
 
         try {
-            const response = await fetch('/api/transactions', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    userId: user.id,
-                    type,
-                    source,
-                    amount,
-                    status
-                })
-            });
-
-            if (response.ok) {
-                await refreshData();
-            }
+            await addTransactionAction(
+                user.id,
+                type,
+                source,
+                amount,
+                status
+            );
+            await refreshData();
         } catch (error) {
             console.error('Failed to add transaction:', error);
         }

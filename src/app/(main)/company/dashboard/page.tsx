@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTransactions } from '@/contexts/TransactionContext';
+import { TransactionType, TransactionStatus } from '@prisma/client';
 import CompanyLayout from '@/components/CompanyLayout';
 import {
     Card,
@@ -200,7 +201,7 @@ export default function CompanyDashboard() {
                                                             alert('Please enter a valid amount');
                                                             return;
                                                         }
-                                                        await addTransaction('Single', `Top Up (${paymentMethod})`, amount, 'Completed');
+                                                        await addTransaction(TransactionType.SINGLE, `Top Up (${paymentMethod})`, amount, TransactionStatus.COMPLETED);
                                                         setIsTopUpOpen(false);
                                                         setTopUpAmount('1000');
                                                     }}

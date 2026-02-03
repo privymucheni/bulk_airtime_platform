@@ -3,6 +3,10 @@
 import DashboardLayout from '@/components/DashboardLayout';
 import { Search, Building2, Eye, EyeOff, X, Mail, Shield, User, Wallet, History, Smartphone, FileText, Lock, Edit3, Check, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { getUsersWithBalances, updatePassword } from '@/actions/users';
+import { getCompanyTransactions } from '@/actions/transactions';
+import { Role } from '@prisma/client';
+
 import {
     Dialog,
     DialogContent,
@@ -31,12 +35,9 @@ export default function ViewCompanies() {
 
     const fetchUsers = async () => {
         try {
-            const response = await fetch('/api/users');
-            if (response.ok) {
-                const data = await response.json();
-                // Filter specifically for company accounts
-                setUsers(data.filter((u: any) => u.role === 'company'));
-            }
+            const data = await getUsersWithBalances();
+            // Filter specifically for company accounts
+            setUsers(data.filter((u: any) => u.role === 'company'));
         } catch (error) {
             console.error('Failed to fetch users:', error);
         } finally {
@@ -69,11 +70,8 @@ export default function ViewCompanies() {
         setLoadingTransactions(true);
 
         try {
-            const response = await fetch(`/api/transactions?userId=${user.id}`);
-            if (response.ok) {
-                const data = await response.json();
-                setCompanyTransactions(data.slice(0, 10)); // Show last 10
-            }
+            const data = await getCompanyTransactions(user.id);
+            setCompanyTransactions(data.slice(0, 10)); // Show last 10
         } catch (error) {
             console.error('Failed to fetch company transactions:', error);
         } finally {
@@ -91,17 +89,9 @@ export default function ViewCompanies() {
         setPwUpdateMessage({ type: '', text: '' });
 
         try {
-            const response = await fetch('/api/auth/reset-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: selectedCompany.email,
-                    role: 'company',
-                    newPassword: newPassword
-                })
-            });
+            const success = await updatePassword(selectedCompany.email, 'company', newPassword);
 
-            if (response.ok) {
+            if (success) {
                 setPwUpdateMessage({ type: 'success', text: 'Password updated successfully' });
                 // Update local state
                 setSelectedCompany({ ...selectedCompany, password: newPassword });
@@ -112,8 +102,7 @@ export default function ViewCompanies() {
                     setPwUpdateMessage({ type: '', text: '' });
                 }, 2000);
             } else {
-                const data = await response.json();
-                setPwUpdateMessage({ type: 'error', text: data.error || 'Failed to update password' });
+                setPwUpdateMessage({ type: 'error', text: 'Failed to update password' });
             }
         } catch (error) {
             setPwUpdateMessage({ type: 'error', text: 'An error occurred' });

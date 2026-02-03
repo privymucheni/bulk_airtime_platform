@@ -13,6 +13,7 @@ import { Building2, Plus, Upload as UploadIcon, Download, AlertCircle, FileText 
 import { useState, useCallback } from 'react';
 import { useTransactions } from '@/contexts/TransactionContext';
 import * as XLSX from 'xlsx';
+import { TransactionType, TransactionStatus } from '@prisma/client';
 
 export default function UploadAirtime() {
     const { addTransaction, balance } = useTransactions();
@@ -123,7 +124,7 @@ export default function UploadAirtime() {
 
         try {
             // Log the bulk transaction to the database
-            await addTransaction('Bulk', uploadedFile.name, -bulkAmount, 'Completed');
+            await addTransaction(TransactionType.BULK, uploadedFile.name, -bulkAmount, TransactionStatus.COMPLETED);
 
             alert(`Successfully processed ${uploadedFile.name}!\n\nDistribution for $${bulkAmount.toFixed(2)} added to history.`);
             setUploadedFile(null);
