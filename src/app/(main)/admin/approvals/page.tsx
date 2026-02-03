@@ -3,6 +3,9 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '@/components/DashboardLayout';
 import { CheckCircle, XCircle, Clock, UserPlus, DollarSign } from 'lucide-react';
+import { getPendingUsers, approveUser, rejectUser } from '@/actions/users';
+import { getPendingTopUpRequests, approveTopUpRequest, rejectTopUpRequest } from '@/actions/topups';
+
 
 type ApprovalType = 'account' | 'airtime';
 
@@ -39,14 +42,27 @@ export default function Approvals() {
     const fetchApprovals = async () => {
         setLoading(true);
         try {
-            const response = await fetch(`/api/approvals?type=${approvalType}`);
-            if (response.ok) {
-                const data = await response.json();
-                if (approvalType === 'account') {
-                    setAccountRequests(data);
-                } else {
-                    setAirtimeRequests(data);
-                }
+            if (approvalType === 'account') {
+                const data = await getPendingUsers();
+                setAccountRequests(data.map(u => ({
+                    id: u.id,
+                    name: u.name,
+                    email: u.email,
+                    companyName: u.companyName || undefined,
+                    createdAt: u.createdAt.toISOString(),
+                    status: u.status
+                })));
+            } else {
+                const data = await getPendingTopUpRequests();
+                setAirtimeRequests(data.map(r => ({
+                    id: r.id,
+                    userId: r.userId,
+                    companyName: r.companyName,
+                    amount: Number(r.amount),
+                    requestedBy: r.requestedBy,
+                    requestedAt: r.requestedAt.toISOString(),
+                    status: r.status
+                })));
             }
         } catch (error) {
             console.error('Failed to fetch approvals:', error);
@@ -57,18 +73,14 @@ export default function Approvals() {
 
     const handleApprove = async (id: number | string, type: ApprovalType) => {
         try {
-            const response = await fetch('/api/approvals', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'approve', type, id })
-            });
-
-            if (response.ok) {
-                alert(`${type === 'account' ? 'Account' : 'Airtime request'} approved successfully!`);
-                fetchApprovals(); // Refresh the list
+            if (type === 'account') {
+                await approveUser(Number(id));
             } else {
-                alert('Failed to approve request');
+                await approveTopUpRequest(String(id));
             }
+
+            alert(`${type === 'account' ? 'Account' : 'Airtime request'} approved successfully!`);
+            fetchApprovals(); // Refresh the list
         } catch (error) {
             console.error('Approval error:', error);
             alert('An error occurred');
@@ -77,18 +89,14 @@ export default function Approvals() {
 
     const handleReject = async (id: number | string, type: ApprovalType) => {
         try {
-            const response = await fetch('/api/approvals', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'reject', type, id })
-            });
-
-            if (response.ok) {
-                alert(`${type === 'account' ? 'Account' : 'Airtime request'} rejected.`);
-                fetchApprovals(); // Refresh the list
+            if (type === 'account') {
+                await rejectUser(Number(id));
             } else {
-                alert('Failed to reject request');
+                await rejectTopUpRequest(String(id));
             }
+
+            alert(`${type === 'account' ? 'Account' : 'Airtime request'} rejected.`);
+            fetchApprovals(); // Refresh the list
         } catch (error) {
             console.error('Rejection error:', error);
             alert('An error occurred');
